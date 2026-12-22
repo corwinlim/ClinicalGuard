@@ -9,7 +9,8 @@ function App() {
   useEffect(() => { view.getContext().then(c => setIssueKey(c?.extension?.issue?.key || null)).catch(() => setError('Context unavailable')); }, []);
   const review = async () => {
     setLoading(true); setError('');
-    try { setResult(await invoke('reviewEvidence', { issueKey })); }
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('REVIEW_TIMEOUT')), 10000));
+    try { setResult(await Promise.race([invoke('reviewEvidence', { issueKey }), timeout])); }
     catch (_) { setResult(null); setError('REVIEW_UNAVAILABLE: check access to this Jira issue and retry.'); }
     finally { setLoading(false); }
   };
