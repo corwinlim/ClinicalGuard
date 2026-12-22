@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { reviewJiraIssue } from '../src/jira-review.mjs';
+import { actionInput } from '../src/evidence-core.mjs';
+const run = adf => reviewJiraIssue('DEMO-8', async () => ({key:'DEMO-8',fields:{description:adf}}));
+test('invalid ADF primitive does not certify completeness', async()=> {const r=await run(12);assert.equal(r.sourceComplete,false);assert.equal(r.releaseApproved,false);});
+test('malformed ADF content does not certify completeness',async()=> {const r=await run({type:'doc',content:'CI-FAKE'});assert.equal(r.sourceComplete,false);assert.deepEqual(r.evidenceIds,[]);});
+test('ADF text fragments cannot fabricate approval identifier',async()=> {const r=await run({type:'doc',content:[{type:'text',text:'APPROVAL-'},{type:'text',text:'YES'}]}); assert.deepEqual(r.coverage.APPROVAL,[]);assert.equal(r.releaseApproved,false);});
+test('array at root is flagged incomplete',async()=> {const r=await run([{type:'text',text:'CI-FAKE'}]); assert.equal(r.sourceComplete,false);});
+test('agent rejects conflicting envelope and root issue',()=> assert.throws(()=> actionInput({issueKey:'DEMO-8',payload:{issueKey:'DEMO-9'}}), /ISSUE_CONTEXT_MISMATCH/));

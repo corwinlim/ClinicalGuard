@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { panelIssueKey } from '../src/panel-context.mjs';
+const ctx = {extension:{issue:{key:'DEMO-1'}}};
+test('panel accepts signed platform issue',()=>assert.equal(panelIssueKey(ctx,{issueKey:'DEMO-1'}),'DEMO-1'));
+test('panel disallows issue selection without platform context',()=>assert.throws(()=>panelIssueKey({}, {issueKey:'DEMO-1'}),/ISSUE_CONTEXT_UNAVAILABLE/));
+test('panel rejects explicit mismatching payload',()=>assert.throws(()=>panelIssueKey(ctx,{issueKey:'DEMO-2'}),/ISSUE_CONTEXT_MISMATCH/));
+test('panel rejects conflicting platform contexts',()=>assert.throws(()=>panelIssueKey({...ctx,issueKey:'DEMO-2'},{}),/ISSUE_CONTEXT_MISMATCH/));
+test('panel supports jira.issueKey context',()=>assert.equal(panelIssueKey({jira:{issueKey:'DEMO-1'}},{}),'DEMO-1'));
+test('panel rejects invalid platform keys',()=>assert.throws(()=>panelIssueKey({issueKey:'../../etc/passwd'},{}),/ISSUE_CONTEXT_UNAVAILABLE/));

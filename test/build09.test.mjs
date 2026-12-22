@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {actionInput} from '../src/evidence-core.mjs';
+import {readiness} from '../scripts/build09-readiness.mjs';
+test('Rovo nested payload.context jira issue recognized',()=>assert.equal(actionInput({payload:{issueKey:'DEMO-1',context:{jira:{issueKey:'DEMO-1'}}}}),'DEMO-1'));
+test('Rovo nested context mismatch rejected',()=>assert.throws(()=>actionInput({payload:{issueKey:'DEMO-1',context:{jira:{issueKey:'DEMO-2'}}}}),/ISSUE_CONTEXT_MISMATCH/));
+test('Rovo nested context invalid key rejected',()=>assert.throws(()=>actionInput({payload:{issueKey:'DEMO-1',context:{jira:{issueKey:'../bad'}}}}),/INVALID_ISSUE_KEY/));
+test('context only works with no explicit key',()=>assert.equal(actionInput({payload:{context:{jira:{issueKey:'DEMO-1'}}}}),'DEMO-1'));
+test('registered must be actual UUID not placeholder',()=>assert.equal(readiness('ari:cloud:ecosystem::app/APP_ID_PLACEHOLDER',[]).registered,false));
+test('four command results do not establish cloud UI proof',()=>assert.equal(readiness('ari:cloud:ecosystem::app/123e4567-e89b-12d3-a456-426614174000',['register','lint','deploy','install']).cloudVerified,false));

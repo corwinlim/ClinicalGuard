@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {prerequisite,sha256} from '../scripts/build12-check-receipts.mjs';
+const hash=sha256('manifest-v1');
+const good={schema:'evidencekit.build12.cli-receipt.v1',step:'lint',status:'CLI_EXIT_ZERO_UNREVIEWED',exitCode:0,environment:'development',registered:true,manifestSha256:hash,cloudVerified:false};
+test('receipt still describes only CLI evidence',()=>assert.equal(prerequisite(good,'lint',hash),'CLI_EVIDENCE_PRESENT_UNREVIEWED'));
+test('missing receipt is rejected',()=>assert.equal(prerequisite(null,'lint',hash),'MISSING_OR_WRONG_SCHEMA'));
+test('stale manifest is rejected',()=>assert.equal(prerequisite({...good,manifestSha256:sha256('other')},'lint',hash),'STALE_MANIFEST'));
+test('non-zero exit rejected',()=>assert.equal(prerequisite({...good,exitCode:1},'lint',hash),'CLI_NOT_SUCCESS'));
+test('wrong step rejected',()=>assert.equal(prerequisite(good,'deploy',hash),'CLI_NOT_SUCCESS'));
+test('production receipt rejected',()=>assert.equal(prerequisite({...good,environment:'production'},'lint',hash),'BAD_ENVIRONMENT_OR_REGISTRATION'));
+test('fake cloud verified rejected',()=>assert.equal(prerequisite({...good,cloudVerified:true},'lint',hash),'INVALID_VERIFICATION_CLAIM'));

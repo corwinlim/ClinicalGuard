@@ -1,0 +1,24 @@
+{
+  "name": "codegeist2026-evidencekit-forge",
+  "version": "0.15.0",
+  "private": true,
+  "description": "Isolated read-only Forge evidence review proof of concept",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/static-check.mjs && node scripts/validate-manifest.mjs && npm test",
+    "gate:cloud": "node scripts/build07-gate.mjs",
+    "audit:cloud": "node scripts/build08-proof-audit.mjs",
+    "gate:readiness": "node scripts/build09-readiness.mjs",
+    "audit:build11": "node scripts/build11-evidence-audit.mjs",
+    "audit:build12": "node scripts/build12-check-receipts.mjs",
+    "readiness:build14": "node scripts/build14-readiness.mjs",
+    "audit:ship": "node scripts/build15-ship-audit.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/resolver": "^1.6.0",
+    "@forge/react": "^11.0.0",
+    "@forge/bridge": "^5.0.0",
+    "react": "^18.2.0"
+  }
+}

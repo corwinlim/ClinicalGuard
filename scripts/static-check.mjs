@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const s = fs.readFileSync('manifest.yml', 'utf8');
+for (const k of ['jira:issuePanel','rovo:agent','rovo:mcp','action:','review-issue-evidence','read:jira-work']) assert.ok(s.includes(k), `missing ${k}`);
+assert.match(s, /nodejs22\.x/);
+const id = s.match(/app:\s*\n\s*id:\s*(\S+)/)?.[1];
+assert.ok(id && (id.includes('APP_ID_PLACEHOLDER') || /^ari:cloud:ecosystem::app\/[a-z0-9-]{20,}$/i.test(id)), 'app ID absent or unexpected');
+for (const f of ['src/frontend.jsx','src/resolver.js','src/action.js','src/jira-api.mjs','src/jira-review.mjs']) assert.ok(fs.existsSync(f),f);
+assert.match(fs.readFileSync('src/frontend.jsx','utf8'), /Lozenge/);
+console.log(`STATIC_SOURCE_CHECK=PASS; APP_REGISTRATION=${id.includes('APP_ID_PLACEHOLDER') ? 'PENDING' : 'PRESENT'}; NOT_FORGE_LINT`);

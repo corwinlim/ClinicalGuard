@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+const script='scripts/build07-gate.mjs';
+const tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'evidencekit-b07-'));
+const run=(dir)=>spawnSync(process.execPath,[script,dir],{encoding:'utf8'});
+test('cloud gate stays NO_GO when evidence directory missing',()=>{const p=run('/no/such/path');assert.equal(p.status,3);assert.match(p.stdout,/NO_GO_FOR_SUBMISSION/);});
+test('cloud gate never calls CLI exit zero verified',()=>{const d=tmp();for(const step of ['lint','register','deploy','install'])fs.writeFileSync(path.join(d,`20261103-${step}.json`),JSON.stringify({schema:'evidencekit.build07.cloud-gate.v1',step,exitCode:0,outcome:'CLI_EXIT_ZERO_REQUIRES_MANUAL_PROOF'}));const p=run(d);assert.equal(p.status,3);assert.match(p.stdout,/CLI_EXIT_ZERO_ONLY/);assert.match(p.stdout,/"cloudReady": false/);});
+test('unrelated JSON cannot create success',()=>{const d=tmp();fs.writeFileSync(path.join(d,'fake.json'),JSON.stringify({schema:'fake',step:'deploy',outcome:'CLI_EXIT_ZERO_REQUIRES_MANUAL_PROOF',exitCode:0}));const p=run(d);assert.equal(p.status,3);assert.match(p.stdout,/"deploy": "PENDING"/);});
+test('failure remains failure',()=>{const d=tmp();fs.writeFileSync(path.join(d,'test.json'),JSON.stringify({schema:'evidencekit.build07.cloud-gate.v1',step:'lint',outcome:'CLI_FAILED',exitCode:1}));const p=run(d);assert.equal(p.status,3);assert.match(p.stdout,/"lint": "FAIL"/);});
